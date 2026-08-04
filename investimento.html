@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cesar Feitiço | Perfil de Investidor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-left: #eef0f4;
+    --bg-right: #14161a;
+    --bg-header: #0d0e11;
+    --card-bg: #ffffff;
+    --text-dark: #1b1e24;
+    --text-muted: #6b7280;
+    --accent: #2f6fed;
+    --ok: #1a9e5c;
+    --warn: #e0574c;
+
+    --c-rendafixa: #d6336c;
+    --c-acoesbr: #2f80ed;
+    --c-acoesglobal: #d4a017;
+    --c-imoveisbr: #2ca089;
+    --c-imoveisglobal: #7952b3;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  body{
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg-right);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    width: 100%;
+    background: var(--bg-header);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .logo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #f4f4f6;
+    letter-spacing: 0.02em;
+  }
+
+  .logo-icon{ font-size: 22px; }
+
+  .tabs{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tab-item{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #1c1f26;
+    color: #c7cad1;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+  }
+
+  .tab-item:hover{ background: #2a2e38; color: #fff; transform: translateY(-1px); }
+
+  .tab-item.active{ background: var(--accent); color: #fff; }
+
+  .tab-icon{ font-size: 16px; }
+
+  /* ---------- LAYOUT PRINCIPAL ---------- */
+  .container{
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+
+  .panel-left{
+    flex: 1 1 380px;
+    max-width: 420px;
+    background: var(--bg-left);
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .field label,
+  .asset-card label{
+    display:block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .field input,
+  .field select{
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--card-bg);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    appearance: none;
+  }
+
+  .field select{ cursor:pointer; }
+
+  .asset-card{
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border-left: 5px solid var(--asset-color, #ccc);
+  }
+
+  .asset-card label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom: 10px;
+  }
+
+  .asset-row{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .asset-value{
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: #f2f3f6;
+    border-radius: 20px;
+    padding: 4px 6px;
+  }
+
+  .stepper button{
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #e2e4ea;
+    color: var(--text-dark);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    transition: background 0.15s;
+  }
+
+  .stepper button:hover{ background: var(--accent); color:#fff; }
+
+  .stepper .percent{
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dark);
+    min-width: 46px;
+    text-align: center;
+  }
+
+  .total-box{
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .total-top{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+  }
+
+  .total-label{
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .total-value{
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-dark);
+  }
+
+  .total-status{
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .total-status.ok{ background: rgba(26,158,92,0.12); color: var(--ok); }
+  .total-status.warn{ background: rgba(224,87,76,0.12); color: var(--warn); }
+
+  #updateBtn{
+    margin-top: 6px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+
+  #updateBtn:hover{ filter: brightness(1.1); }
+
+  .panel-right{
+    flex: 2 1 500px;
+    background: var(--bg-right);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 40px;
+    flex-wrap: wrap;
+  }
+
+  .chart-wrap{
+    width: 380px;
+    max-width: 90vw;
+  }
+
+  .legend{
+    display:flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    color: #f2f2f2;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .legend-swatch{
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 900px){
+    .panel-left{ max-width: 100%; }
+    .panel-right{ flex-direction: column-reverse; }
+    .topbar{ justify-content: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <span class="logo-icon">🪄</span>
+    <span>Cesar Feitiço</span>
+  </div>
+  <nav class="tabs">
+    <a href="index.html" class="tab-item">
+      <span class="tab-icon">🏠</span><span>Início</span>
+    </a>
+    <a href="investimento.html" class="tab-item active">
+      <span class="tab-icon">📈</span><span>Investimento</span>
+    </a>
+    <a href="despesas.html" class="tab-item">
+      <span class="tab-icon">💸</span><span>Despesas</span>
+    </a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="panel-left">
+
+    <div class="field">
+      <label>Investimento</label>
+      <input type="text" id="investmentInput" value="R$ 0,00" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label>Selecione o seu perfil de investidor</label>
+      <select id="profileSelect">
+        <option value="arrojado">Arrojado</option>
+        <option value="moderado" selected>Moderado</option>
+        <option value="conservador">Conservador</option>
+      </select>
+    </div>
+
+    <div class="asset-card" style="--asset-color: var(--c-rendafixa)">
+      <label>Renda Fixa</label>
+      <div class="asset-row">
+        <span class="asset-value" id="val-rendaFixa">R$ 0</span>
+        <div class="stepper">
+          <button class="minus" data-key="rendaFixa">−</button>
+          <span class="percent" id="pct-rendaFixa">50%</span>
+          <button class="plus" data-key="rendaFixa">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="asset-card" style="--asset-color: var(--c-acoesbr)">
+      <label>🇧🇷 Ações Brasileiras</label>
+      <div class="asset-row">
+        <span class="asset-value" id="val-acoesBR">R$ 0</span>
+        <div class="stepper">
+          <button class="minus" data-key="acoesBR">−</button>
+          <span class="percent" id="pct-acoesBR">12.5%</span>
+          <button class="plus" data-key="acoesBR">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="asset-card" style="--asset-color: var(--c-acoesglobal)">
+      <label>🇺🇸 Ações Globais (Stocks)</label>
+      <div class="asset-row">
+        <span class="asset-value" id="val-acoesGlobal">R$ 0</span>
+        <div class="stepper">
+          <button class="minus" data-key="acoesGlobal">−</button>
+          <span class="percent" id="pct-acoesGlobal">12.5%</span>
+          <button class="plus" data-key="acoesGlobal">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="asset-card" style="--asset-color: var(--c-imoveisbr)">
+      <label>🇧🇷 Imóveis Brasileiros (FIIs)</label>
+      <div class="asset-row">
+        <span class="asset-value" id="val-imoveisBR">R$ 0</span>
+        <div class="stepper">
+          <button class="minus" data-key="imoveisBR">−</button>
+          <span class="percent" id="pct-imoveisBR">12.5%</span>
+          <button class="plus" data-key="imoveisBR">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="asset-card" style="--asset-color: var(--c-imoveisglobal)">
+      <label>🇺🇸 Imóveis Globais (REITs)</label>
+      <div class="asset-row">
+        <span class="asset-value" id="val-imoveisGlobal">R$ 0</span>
+        <div class="stepper">
+          <button class="minus" data-key="imoveisGlobal">−</button>
+          <span class="percent" id="pct-imoveisGlobal">12.5%</span>
+          <button class="plus" data-key="imoveisGlobal">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="total-box">
+      <div class="total-top">
+        <span class="total-label">Total alocado</span>
+        <span class="total-value" id="totalValue">100%</span>
+      </div>
+      <span class="total-status ok" id="totalStatus">✅ 100% alocado</span>
+    </div>
+
+    <button id="updateBtn">Atualizar gráfico</button>
+
+  </div>
+
+  <div class="panel-right">
+    <div class="chart-wrap">
+      <canvas id="pieChart"></canvas>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+</div>
+
+<script>
+  const assets = {
+    rendaFixa:     { label: 'Renda Fixa',        color: getVar('--c-rendafixa'),     pct: 50 },
+    acoesBR:       { label: 'Ações (BR)',        color: getVar('--c-acoesbr'),       pct: 12.5 },
+    acoesGlobal:   { label: 'Ações (Global)',    color: getVar('--c-acoesglobal'),   pct: 12.5 },
+    imoveisBR:     { label: 'Imóveis (BR)',      color: getVar('--c-imoveisbr'),     pct: 12.5 },
+    imoveisGlobal: { label: 'Imóveis (Global)',  color: getVar('--c-imoveisglobal'), pct: 12.5 }
+  };
+
+  const profiles = {
+    arrojado:     { rendaFixa: 25,   acoesBR: 19,  acoesGlobal: 19,  imoveisBR: 18.5, imoveisGlobal: 18.5 },
+    moderado:     { rendaFixa: 50,   acoesBR: 12.5,acoesGlobal: 12.5,imoveisBR: 12.5, imoveisGlobal: 12.5 },
+    conservador:  { rendaFixa: 75,   acoesBR: 6.5, acoesGlobal: 6.5, imoveisBR: 6,    imoveisGlobal: 6 }
+  };
+
+  let investmentValue = 0;
+  const STEP = 0.5;
+
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  const investmentInput = document.getElementById('investmentInput');
+  investmentInput.addEventListener('input', (e) => {
+    const digits = e.target.value.replace(/\D/g, '');
+    investmentValue = parseInt(digits || '0', 10) / 100;
+    e.target.value = investmentValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    updateValues();
+  });
+
+  document.getElementById('profileSelect').addEventListener('change', (e) => {
+    applyProfile(e.target.value);
+  });
+
+  function applyProfile(profileKey){
+    const preset = profiles[profileKey];
+    Object.keys(assets).forEach(k => assets[k].pct = preset[k]);
+    renderPercents();
+    updateValues();
+    updateTotal();
+    renderChart();
+  }
+
+  document.querySelectorAll('.stepper .plus').forEach(btn => {
+    btn.addEventListener('click', () => adjustPct(btn.dataset.key, STEP));
+  });
+  document.querySelectorAll('.stepper .minus').forEach(btn => {
+    btn.addEventListener('click', () => adjustPct(btn.dataset.key, -STEP));
+  });
+
+  function adjustPct(key, delta){
+    const newVal = Math.min(100, Math.max(0, assets[key].pct + delta));
+    assets[key].pct = newVal;
+    renderPercents();
+    updateValues();
+    updateTotal();
+    renderChart();
+  }
+
+  function renderPercents(){
+    Object.keys(assets).forEach(k => {
+      document.getElementById(`pct-${k}`).textContent = `${assets[k].pct.toFixed(1).replace('.0','')}%`;
+    });
+  }
+
+  function updateValues(){
+    Object.keys(assets).forEach(k => {
+      const value = investmentValue * (assets[k].pct / 100);
+      document.getElementById(`val-${k}`).textContent =
+        value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    });
+  }
+
+  function updateTotal(){
+    const total = Object.values(assets).reduce((s, a) => s + a.pct, 0);
+    const rounded = Math.round(total * 10) / 10;
+    document.getElementById('totalValue').textContent = `${rounded.toFixed(1).replace('.0','')}%`;
+
+    const statusEl = document.getElementById('totalStatus');
+    const diff = 100 - total;
+
+    if (Math.abs(diff) < 0.05){
+      statusEl.textContent = '✅ 100% alocado';
+      statusEl.className = 'total-status ok';
+    } else if (diff > 0){
+      statusEl.textContent = `⚠️ Faltam ${diff.toFixed(1).replace('.0','')}% para completar`;
+      statusEl.className = 'total-status warn';
+    } else {
+      statusEl.textContent = `⚠️ Excedeu em ${Math.abs(diff).toFixed(1).replace('.0','')}%`;
+      statusEl.className = 'total-status warn';
+    }
+  }
+
+  function buildLegend(){
+    const legend = document.getElementById('legend');
+    legend.innerHTML = '';
+    Object.values(assets).forEach(a => {
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = `<span class="legend-swatch" style="background:${a.color}"></span>${a.label}`;
+      legend.appendChild(item);
+    });
+  }
+
+  let chart;
+  function renderChart(){
+    const ctx = document.getElementById('pieChart').getContext('2d');
+    const labels = Object.values(assets).map(a => a.label);
+    const data = Object.values(assets).map(a => a.pct);
+    const colors = Object.values(assets).map(a => a.color);
+
+    if (chart){
+      chart.data.datasets[0].data = data;
+      chart.update();
+      return;
+    }
+
+    chart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: colors,
+          borderColor: '#14161a',
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.label}: ${ctx.parsed.toFixed(1)}%`
+            }
+          }
+        }
+      }
+    });
+  }
+
+  document.getElementById('updateBtn').addEventListener('click', renderChart);
+
+  buildLegend();
+  renderPercents();
+  updateValues();
+  updateTotal();
+  renderChart();
+</script>
+
+</body>
+</html>
